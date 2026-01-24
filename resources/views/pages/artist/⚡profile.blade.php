@@ -3,8 +3,9 @@
 use Livewire\Component;
 use App\Models\Artist;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
 
-new class extends Component {
+new #[Layout('layouts.side-nav')] class extends Component {
     public Artist $artist;
 
     public function mount($id)
@@ -16,13 +17,12 @@ new class extends Component {
     public function render()
     {
         return $this->view()
-            ->title($this->artist->name . " | Profile")
-            ->layout("layouts.no-header");
+            ->title($this->artist->name . " | Profile");
     }
 };
 ?>
 
-<livewire:app.sidebar :artist_id="$artist->id">
+<flux:main>
     <h1 class="mb-6 text-3xl font-bold">Welcome, {{ $artist->name }} 👋</h1>
 
     <!-- Stats Cards -->
@@ -54,4 +54,4 @@ new class extends Component {
             View Earnings
         </a>
     </div>
-</livewire:app.sidebar>
+</flux:main>

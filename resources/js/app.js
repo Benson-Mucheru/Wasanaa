@@ -15,6 +15,7 @@ window.addEventListener('alpine:init', () => {
         currentTimePlayed: Alpine.$persist(0),
         currentSongDuration: Alpine.$persist(0),
         currentSongPlayedPercentage: Alpine.$persist(0),
+        mobilePlayer: false,
         on: true,
         tracks: Alpine.$persist([]),
         index: Alpine.$persist(0),
@@ -22,7 +23,7 @@ window.addEventListener('alpine:init', () => {
         repeat: Alpine.$persist(false),
 
         init() {
-            this.currentPlaying = null; 
+            this.currentPlaying = null;
         },
 
         //Initializing AmplitudeJs
@@ -40,6 +41,7 @@ window.addEventListener('alpine:init', () => {
                         this.currentId = Amplitude.getActiveSongMetadata().id;
                         this.index = Amplitude.getActiveSongMetadata().index;
                         this.currentPlaying = Amplitude.getActiveSongMetadata().id;
+                        console.log( Amplitude.getAudio())
                     },
                     timeupdate: () => {
                         this.currentSongPlayedPercentage = Amplitude.getSongPlayedPercentage();
@@ -71,7 +73,7 @@ window.addEventListener('alpine:init', () => {
         //set Repeat and Shuffle
         setRnS() {
             Amplitude.setRepeat(this.repeat);
-            Amplitude.setShuffle(this.shuffle);  
+            Amplitude.setShuffle(this.shuffle);
         },
 
         //plays
@@ -94,6 +96,9 @@ window.addEventListener('alpine:init', () => {
         },
 
         playAll(artist_id, tracks) {
+            if(this.tracks.length <= 0){
+                return;
+            }
             if (this.currentArtistId != artist_id) {
                 Amplitude.stop()
                 this.tracks = tracks;
@@ -187,7 +192,7 @@ window.addEventListener('alpine:init', () => {
             Amplitude.playSongAtIndex(this.index);
             this.currentId = Amplitude.getActiveSongMetadata().id;
             this.currentPlaying = Amplitude.getActiveSongMetadata().id;
-            this.currentArtistId = Amplitude.getActiveSongMetadata().artist_id;   
-        }  
+            this.currentArtistId = Amplitude.getActiveSongMetadata().artist_id;
+        }
     });
 })

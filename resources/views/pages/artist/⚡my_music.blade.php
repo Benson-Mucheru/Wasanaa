@@ -4,41 +4,40 @@ use Livewire\Component;
 use App\Models\Artist;
 use App\Models\Music;
 use Illuminate\Support\Facades\Gate;
-use Livewire\Attributes\Locked;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 
-new class extends Component {
+new #[Layout('layouts.side-nav')] class extends Component {
     public Artist $artist;
 
-    #[Locked]
-    public $tracks = [];
-
+    #[Computed]
     public function mount($id)
     {
-        $this->artist = Artist::findOrFail(id: $id);
-        Gate::authorize("artist-id", $this->artist->id);
-        $this->tracks = $this->artist->tracks;
+        Gate::authorize("artist-id", $id);
+        return $this->artist = Artist::findOrFail($id);  
     }
 
     public function render()
     {
         return $this->view()
-            ->title($this->artist->name . " | My Music")
-            ->layout("layouts.no-header");
+            ->title($this->artist->name . " | My Music");
     }
 };
 ?>
 
-<livewire:app.sidebar :artist_id="$artist->id">
-    <h1 class="mb-6 text-3xl font-bold">Welcome, {{ $artist->name }} 👋</h1>
+<flux:main>
+    <div x-show="!$store.player.mobilePlayer">
+        <h1 class="mb-6 text-3xl font-bold">Welcome, {{ $this->artist->name }} 👋</h1>
 
-    @if (count($tracks) > 0)
-        @island(lazy: true)
+    @if (count($this->artist->tracks) > 0)
+        <div class="relative" x-show="!$store.player.mobilePlayer">
+            @island(lazy: true)
             @placeholder
-                @foreach ($tracks as $track)
-                    <div>Holding</div>
+                @foreach ($this->artist->tracks as $track)
+                    <flux:skeleton animate="pulse" class="h-14 my-2" />
                 @endforeach
             @endplaceholder
-            @foreach ($tracks as $index => $track)
+            @foreach ($this->artist->tracks as $index => $track)
                 <div :key="{{ $track->id }}"
                     class="group flex items-center justify-between rounded-lg px-4 py-2 hover:bg-gray-500/10"
                     x-data="{ on: true, toggle() { this.on = !this.on } }">
@@ -47,7 +46,7 @@ new class extends Component {
                             {{-- Number/Play/Pause --}}
                             <p :class="$store.player.currentId == '{{ $track->id }}' && 'text-accent-content'"
                                 class="pr-2 text-sm group-hover:opacity-0">{{ $index + 1 }}</p><button
-                                @click="$store.player.updatePlayer(@js($tracks), {{ $index }})"
+                                @click="$store.player.updatePlayer(@js($this->artist->tracks), {{ $index }})"
                                 {{-- x-data="popular" --}}
                                 class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100"
                                 type="button" x-data="{ playing: false }">
@@ -67,5 +66,7 @@ new class extends Component {
                 </div>
             @endforeach
         @endisland
+        </div>  
     @endif
-</livewire:app.sidebar>
+    </div>
+</flux:main>

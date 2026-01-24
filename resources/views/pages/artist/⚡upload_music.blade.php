@@ -9,19 +9,21 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\File;
 use App\Models\Music;
 use Illuminate\Support\Facades\Auth;
+use App\Jobs\MusicUpload;
+use Livewire\Attributes\Layout;
 
-new class extends Component {
+new #[Layout('layouts.side-nav')] class extends Component {
     use WithFileUploads;
 
     public Artist $artist;
 
-    #[Validate("required|min:3|max:255")]
+    #[Validate("required|min:3|max:50")]
     public $title;
 
-    #[Validate("required|file|image|mimes:jpg,png,webp")]
+    #[Validate("required|file|image|mimes:jpg,png,webp|max:10000")]
     public $image;
 
-    #[Validate("required|file|mimetypes:audio/mpeg|max:20000")]
+    #[Validate("required|file|mimes:mp3|mimetypes:audio/mpeg|max:10000")]
     public $track;
 
     public function save()
@@ -33,13 +35,15 @@ new class extends Component {
             $musicPath = Storage::disk("public")->putFile("music", $attributes["track"]);
             $coverPath = Storage::disk("public")->putFile("cover", $attributes["image"]);
 
-            Music::create([
+            $track = Music::create([
                 "artist_id" => Auth::user()->id,
                 "name" => $attributes["title"],
                 "artist" => Auth::user()->name,
                 "url" => "storage/" . $musicPath,
                 "cover_art_url" => "storage/" . $coverPath,
             ]);
+
+            MusicUpload::dispatch($track);
 
             return $this->redirect("/artist/my_music/" . Auth::user()->id, navigate: true);
         }
@@ -54,14 +58,14 @@ new class extends Component {
     public function render()
     {
         return $this->view()
-            ->title($this->artist->name . " | Upload Music")
-            ->layout("layouts.no-header");
+            ->title($this->artist->name . " | Upload Music");
     }
 };
 ?>
 
-<livewire:app.sidebar :artist_id="$artist->id">
-    <flux:heading class="mb-2" level="2" size="xl">Upload New Track</flux:heading>
+<flux:main>
+    <div x-show="!$store.player.mobilePlayer">
+        <flux:heading class="mb-2" level="2" size="xl">Upload New Track</flux:heading>
 
     <form class="space-y-2" enctype="multipart/form-data" wire:submit='save'>
         <flux:input label='Song title' placeholder='Sela' type="text" wire:model='title'></flux:input>
@@ -89,6 +93,6 @@ new class extends Component {
                 Upload
             </flux:button>
         </div>
-
     </form>
-</livewire:app.sidebar>
+    </div>
+</flux:main>

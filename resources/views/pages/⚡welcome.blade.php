@@ -26,7 +26,7 @@ new class extends Component {
 };
 ?>
 
-<div class="space-y-4">
+<div class="space-y-4" x-show="!$store.player.mobilePlayer" x-transition>
     <!-- Hero Section -->
     <section class="px-6 py-20 text-center">
         <h2 class="text-4xl font-extrabold leading-tight">
@@ -47,25 +47,7 @@ new class extends Component {
     <flux:heading class="mb-4" level="2" size="xl">Discover new upcoming artist</flux:heading>
     <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
         @foreach ($artists as $artist)
-            <a class="group relative" href="/artist/{{ $artist->id }}" wire:navigate>
-                <div class="rounded-lg p-4 hover:bg-gray-500/10">
-                    <flux:avatar circle class="mx-auto h-auto w-full min-w-20"
-                        src='{{ $artist->avatar ?? asset("storage/img/output.jpg") }}' />
-                    <flux:text class="text-center" size="xl">{{ $artist->name }}</flux:text>
-                    <button
-                        class="transition-hover transition-hover absolute bottom-12 right-3 opacity-0 duration-300 group-hover:bottom-14 group-hover:opacity-100"
-                        type="button" x-data
-                        x-on:click="$store.player.playAll('{{ $artist->id }}', @js($artist->tracks))"><flux:icon.play-circle
-                            class="text-accent-content size-14" variant="solid"
-                            x-bind:class="$store.player.currentArtistId != '{{ $artist->id }}' || $store.player.on ? 'block' :
-                                'hidden'" />
-                        <flux:icon.pause-circle class="text-accent-content size-14" variant="solid"
-                            x-bind:class="$store.player.currentArtistId == '{{ $artist->id }}' && !$store.player.on ? 'block' :
-                                'hidden'"
-                            x-cloak />
-                    </button>
-                </div>
-            </a>
+            <livewire:ui.artist-card :id="$artist->id" />
         @endforeach
     </div>
 

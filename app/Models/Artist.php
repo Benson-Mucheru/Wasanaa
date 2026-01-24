@@ -21,7 +21,7 @@ class Artist extends Authenticatable
     public function tracks(){
         return $this->hasMany(Music::class);
     }
-    
+
     protected $hidden = [
         'password',
         'remember_token'

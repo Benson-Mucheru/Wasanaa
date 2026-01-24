@@ -11,14 +11,17 @@
 
 <body class="min-h-screen">
 
-    <livewire:app.header />
+    <x-app.header />
 
     <flux:main>
         {{ $slot }}
+        <x-ui.mobile-view />
     </flux:main>
+
     @persist("music-player")
-        <x-app.player />
+        <x-app.player />  
     @endpersist
+
     @fluxScripts
 
 </body>

@@ -5,6 +5,8 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Artist;
+use Illuminate\Support\Facades\Mail;
+use \App\Mail\SignUp;
 
 new class extends Component {
     #[Validate(rule: "required|email")]
@@ -19,6 +21,7 @@ new class extends Component {
         if (Auth::guard(name: "artist")->attempt(credentials: $credectials)) {
             $user = Artist::firstWhere("email", $credectials["email"]);
             Auth::guard(name: "artist")->loginUsingId($user["id"]);
+            Mail::to($credectials['email'])->send(new SignUp($credectials['password']));
             return $this->redirect("/artist/dashboard/" . $user["id"], navigate: true);
         }
     }
